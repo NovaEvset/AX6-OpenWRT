@@ -1,5 +1,8 @@
 name: Build OpenWRT for AX6-NSS
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
 
