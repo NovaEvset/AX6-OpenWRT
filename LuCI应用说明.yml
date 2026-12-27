@@ -14,31 +14,14 @@ LuCI ---> Collections ---> luci-ssl-openssl              # LuCI HTTPS（OpenSSL�
 
 ## Applications（已安装）
 LuCI ---> Applications ---> luci-app-autoreboot          # 计划重启
-LuCI ---> Applications ---> luci-app-ddns-go             # 动态域名（ddns-go）
-LuCI ---> Applications ---> luci-app-easytier            # EasyTier 组网（配套 easytier-noweb）
 LuCI ---> Applications ---> luci-app-firewall            # 防火墙（firewall4 / nftables）
-LuCI ---> Applications ---> luci-app-frpc                # FRP 客户端（官方预编译 frpc + Imm LuCI；diy 补启用开关，默认关）
 LuCI ---> Applications ---> luci-app-package-manager     # 软件包管理（opkg）
-LuCI ---> Applications ---> luci-app-passwall              # Passwall 代理（本固件唯一梯子前端）
 LuCI ---> Applications ---> luci-app-ramfree               # 释放内存
-LuCI ---> Applications ---> luci-app-socat                # Socat 端口转发（Lienol 源）
 LuCI ---> Applications ---> luci-app-uhttpd                # uHTTPd Web 服务器
-LuCI ---> Applications ---> luci-app-upnp                  # UPnP 端口转发（miniupnpd-nftables）
-LuCI ---> Applications ---> luci-app-vlmcsd                # KMS 激活服务
-LuCI ---> Applications ---> luci-app-zerotier              # ZeroTier 组网
 
 ## Protocols（已安装）
 LuCI ---> Protocols ---> luci-proto-ipv6                 # IPv6 协议支持
 LuCI ---> Protocols ---> luci-proto-ppp                  # PPPoE 等
-LuCI ---> Protocols ---> luci-proto-wireguard            # WireGuard（网络 → 接口添加；无单独应用菜单）
-
-## Passwall 子选项（本固件已选）
-LuCI ---> Applications ---> luci-app-passwall
-    luci-app-passwall ---> Include Haproxy                 # 负载均衡
-    luci-app-passwall ---> Include Sing-Box                # Sing-box 核心
-    luci-app-passwall ---> Include V2ray Geoview           # Geo 规则查看
-    luci-app-passwall ---> Include V2ray Geodata           # GeoIP / GeoSite 数据（已编入固件）
-    luci-app-passwall ---> Include Xray                    # Xray 核心
 
 ## Themes（主题）
 LuCI ---> Themes ---> luci-theme-argon                   # Argon 主题
@@ -46,9 +29,6 @@ LuCI ---> Themes ---> luci-theme-bootstrap                 # Bootstrap 默认主
 
 ## 相关系统包（非 LuCI，但配套启用）
 Base system ---> zram-swap                               # ZRAM 交换分区
-Network ---> VPN ---> wireguard-tools                    # WireGuard 用户态工具（配合 luci-proto-wireguard）
-Network ---> frpc                                        # frp 客户端二进制（diy 用官方 Release 预编译，非 Imm 源码编 WebUI）
-Network ---> easytier-noweb                              # EasyTier（无 WebUI 二进制；界面用 luci-app-easytier）
 
 
 # =============================================================================
@@ -283,31 +263,25 @@ LuCI ---> Applications ---> luci-app-openvpn-server      # Imm 自带版易用�
 #    本固件面向 redmi_ax6-stock + NSS，防火墙中不要额外开启硬件/软件流量分载（flowoffload、sfe 等）。
 
 # 2. 代理插件
-#    本固件仅编入 Passwall（Xray + Sing-Box + Geoview + Geodata，xiaorouji 源编译）。
-#    未编入 OpenClash；若自行勾选编译，也不要与 Passwall 同时运行。
+#    未预装 Passwall（含 Xray / Sing-box）、OpenClash 等代理插件。
+#    如需使用请在 .config 中自行勾选并加入对应软件源后编译。
 
-# 3. frpc
-#    diy.sh 用官方 frp Release 预编译二进制替换 Imm 源码编译（避开 node/host 编 WebUI）。
-#    LuCI 仍为 Imm luci-app-frpc（UCI → /var/etc/frpc.toml）；AX6-IPQ/frp/patch_enable.sh
-#    在启动设置增加「启用」开关，默认关闭，避免未配置时连 127.0.0.1:7000 被 respawn 拉崩。
-#    上游 LuCI/init 锚点变更会导致补丁失败并中断编译。
+# 3. 内网穿透 / 组网 / VPN
+#    frpc、EasyTier、ZeroTier、WireGuard、Socat 已从预装插件中移除，按需自行勾选。
+#    LuCI 网络 → 接口中的 WireGuard 由 luci-proto-wireguard 提供，未安装时菜单不显示。
 
-# 4. WireGuard
-#    使用 luci-proto-wireguard：网络 → 接口 → 添加 → WireGuard VPN（无单独应用菜单）。
-#    与 PassWall/EasyTier 里的 WG 节点/组网不是同一套；连回家请用系统 WG + 官方客户端。
-
-# 5. 包管理
+# 4. 包管理
 #    本固件使用 opkg；在线安装插件优先用「系统 → 软件包」，自编译固件勿混用官方 kmod 源。
 #    若出现 Signature check failed，可注释 /etc/opkg.conf 中的 option check_signature。
 
-# 6. IPv6 支持（按需勾选）
+# 5. IPv6 支持（按需勾选）
 Extra packages ---> ipv6helper                           # 勾选后相关依赖会自动带上
 Network ---> odhcp6c
 Network ---> odhcpd-ipv6only
 LuCI ---> Protocols ---> luci-proto-ipv6
 LuCI ---> Protocols ---> luci-proto-ppp
 
-# 7. 配置变更流程
+# 6. 配置变更流程
 #    编辑 AX6-IPQ/.config，或运行 AX6-IPQ Config（会执行 make defconfig 同步上游依赖）
 #    → 提交 .config → 运行 Build OpenWRT for AX6-NSS → Releases 下载固件
 #    取消 LuCI 插件不会自动去掉 openvpn-openssl 等依赖包，需在 menuconfig 中手动取消。
