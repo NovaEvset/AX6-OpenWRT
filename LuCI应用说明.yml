@@ -15,7 +15,7 @@ LuCI ---> Collections ---> luci-ssl-openssl              # LuCI HTTPS（OpenSSL�
 ## Applications（已安装）
 LuCI ---> Applications ---> luci-app-autoreboot          # 计划重启
 LuCI ---> Applications ---> luci-app-firewall            # 防火墙（firewall4 / nftables）
-LuCI ---> Applications ---> luci-app-package-manager     # 软件包管理（opkg）
+LuCI ---> Applications ---> luci-app-package-manager     # 软件包管理（apk）
 LuCI ---> Applications ---> luci-app-ramfree               # 释放内存
 LuCI ---> Applications ---> luci-app-uhttpd                # uHTTPd Web 服务器
 
@@ -271,8 +271,8 @@ LuCI ---> Applications ---> luci-app-openvpn-server      # Imm 自带版易用�
 #    LuCI 网络 → 接口中的 WireGuard 由 luci-proto-wireguard 提供，未安装时菜单不显示。
 
 # 4. 包管理
-#    本固件使用 opkg；在线安装插件优先用「系统 → 软件包」，自编译固件勿混用官方 kmod 源。
-#    若出现 Signature check failed，可注释 /etc/opkg.conf 中的 option check_signature。
+#    本固件使用 apk；软件源位于 /etc/apk/repositories.d/distfeeds.list，可用 apk update 刷新。
+#    在线安装插件优先用「系统 → 软件包」，自编译固件勿混用官方 kmod 源。
 
 # 5. IPv6 支持（按需勾选）
 Extra packages ---> ipv6helper                           # 勾选后相关依赖会自动带上
