@@ -87,12 +87,23 @@ jobs:
       uses: actions/checkout@main
       
     - name: Initialize environment
-      timeout-minutes: 20
+      timeout-minutes: 45
       env:
         DEBIAN_FRONTEND: noninteractive
       run: |
         set -x
         APT_OPTS="-o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=3 -o Dpkg::Lock::Timeout=120"
+        # 偶发 azure 镜像下载极慢（~50KB/s），先测速，必要时换 archive.ubuntu.com
+        MIRROR="azure.archive.ubuntu.com"; BEST_SPEED=0
+        for m in azure.archive.ubuntu.com archive.ubuntu.com; do
+          SP=$(curl -sL -o /dev/null -w '%{speed_download}' --max-time 10 "http://$m/ubuntu/dists/jammy/Release" || echo 0)
+          SP=${SP%.*}; SP=${SP:-0}
+          echo "apt mirror $m: ${SP} B/s"
+          if awk "BEGIN{exit !($SP > $BEST_SPEED)}"; then BEST_SPEED=$SP; MIRROR=$m; fi
+        done
+        echo "using apt mirror: $MIRROR"
+        sudo sed -i "s|azure\.archive\.ubuntu\.com|$MIRROR|g" \
+          /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
         sudo -E apt-get $APT_OPTS -q update -y
         sudo -E apt-get $APT_OPTS -q install -y \
           build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
