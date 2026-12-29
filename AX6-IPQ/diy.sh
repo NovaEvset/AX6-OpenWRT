@@ -40,10 +40,3 @@ function git_sparse_clone() {
 
 #修改主机名
 #sed -i "s/hostname='ImmortalWrt'/hostname='Redmi-AX6'/g" package/base-files/files/bin/config_generate
-
-# Nikki（Mihomo LuCI 前端）第三方软件源
-if ! grep -q '^src-git nikki ' feeds.conf.default; then
-  echo 'src-git nikki https://github.com/nikkinikki-org/OpenWrt-nikki.git;main' >> feeds.conf.default
-fi
-./scripts/feeds update nikki
-./scripts/feeds install -a -p nikki

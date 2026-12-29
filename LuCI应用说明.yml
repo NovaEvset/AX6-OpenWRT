@@ -263,6 +263,7 @@ LuCI ---> Applications ---> luci-app-openvpn-server      # Imm 自带版易用�
 #    本固件面向 redmi_ax6-stock + NSS，防火墙中不要额外开启硬件/软件流量分载（flowoffload、sfe 等）。
 
 # 2. 代理插件
+#    已预装 dae（eBPF 透明代理，含 luci-app-dae、dae-geoip/dae-geosite；需内核开启 BTF / XDP sockets）。
 #    未预装 Passwall（含 Xray / Sing-box）、OpenClash 等代理插件。
 #    如需使用请在 .config 中自行勾选并加入对应软件源后编译。
 
